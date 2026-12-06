@@ -53,9 +53,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:80px;background:#222;color:#fff;padding:8px 14px;border-radius:20px;opacity:0;transition:.3s;z-index:30;pointer-events:none}
 .toast.on{opacity:1}
 .uniq{background-image:linear-gradient(135deg,rgba(224,168,0,.18),rgba(47,127,224,.18))}
+.app{padding-top:calc(12px + var(--tg-content-safe-area-inset-top,0px) + var(--tg-safe-area-inset-top,0px))}
 </style><script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="config.js"></script>
-<script>try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}</script>
+<script>try{const w=Telegram.WebApp;w.ready();w.expand();
+// на компьютере и в веб-версии окно мини-приложения маленькое: просим полный экран
+if(['tdesktop','macos','weba','webk','unigram'].includes(w.platform)&&w.requestFullscreen&&w.isVersionAtLeast&&w.isVersionAtLeast('8.0')){try{w.requestFullscreen()}catch(e){}}}catch(e){}</script>
 </head><body>
 <div class="app">
  <div class="top"><div><div class="coins">🪙 <span id="coins">0</span></div><div class="sm" id="stat"></div></div>
@@ -243,7 +246,7 @@ function raidR(v){
  <div class="sm" style="margin-top:10px;min-height:90px">${B.log.join("<br>")}</div>
  <div class="sm">✨ ${SP[h.sp][0]}: ${SP[h.sp][1]}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><button class="btn" data-a="at">⚔️ Атака</button><button class="btn" data-a="sp" ${B.cd?"disabled":""}>✨ ${SP[h.sp][0]}${B.cd?` (${B.cd})`:""}</button><button class="btn" data-a="gd">🛡 Защита</button><button class="btn" data-a="su" ${B.rage<100?"disabled":""}>⚡ Супер-атака</button><button class="btn g" data-a="po" ${B.pot?"":"disabled"}>🧪 Зелье (${B.pot})</button><button class="btn g" id="au">${T?"⏸ Стоп":"▶ Авто"}</button></div><button class="btn g" id="fl" style="width:100%;margin-top:6px">Бежать</button></div>`;
  v.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>act(b.dataset.a));$("au").onclick=()=>{if(T)stopAuto();else T=setInterval(autoStep,700);render()};$("fl").onclick=()=>{stopAuto();B=null;render()}}
-function setR(v){v.innerHTML=`<div class="card"><b>🎨 Тема</b><div class="sm">Все темы бесплатны</div><div class="grid" style="margin-top:8px">`+THEMES.map(t=>`<button class="card" data-th="${t[0]}" style="display:flex;align-items:center;gap:8px;border:2px solid ${S.theme===t[0]?"var(--ac)":"var(--bd)"}"><span style="width:22px;height:22px;border-radius:50%;background:${t[2]};border:1px solid var(--mu)"></span>${t[1]}</button>`).join("")+`</div></div><div class="card" style="margin-top:10px"><b>⚠️ Данные</b><div style="margin-top:8px"><button id="rs" class="btn g">Сбросить прогресс</button></div></div>`;
+function setR(v){v.innerHTML=`<div class="card"><b>🎨 Тема</b><div class="sm">Все темы бесплатны</div><div class="grid" style="margin-top:8px">`+THEMES.map(t=>`<button class="card" data-th="${t[0]}" style="display:flex;align-items:center;gap:8px;border:2px solid ${S.theme===t[0]?"var(--ac)":"var(--bd)"}"><span style="width:22px;height:22px;border-radius:50%;background:${t[2]};border:1px solid var(--mu)"></span>${t[1]}</button>`).join("")+`</div></div><div class="card" style="margin-top:10px"><b>⛶ Экран</b><div style="margin-top:8px"><button class="btn g" onclick="tgFs()">Полный экран / обычный</button></div></div><div class="card" style="margin-top:10px"><b>⚠️ Данные</b><div style="margin-top:8px"><button id="rs" class="btn g">Сбросить прогресс</button></div></div>`;
  v.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{S.theme=b.dataset.th;save();render()});
  $("rs").onclick=()=>{const b=$("rs");if(b.dataset.c){const th=S.theme;S=D();S.theme=th;B=null;save();render()}else{b.dataset.c=1;b.textContent="Нажмите ещё раз для подтверждения"}}}
 const KEY="lootbox_v1";
@@ -349,6 +352,7 @@ function worldR(v){
   chatLast=0;stopChat();pollChat();chatT=setInterval(pollChat,3000);
   const send=async()=>{const i=$('ci'),t=i.value.trim();if(!t)return;try{await sapi('/api/chat',{text:t});i.value='';pollChat()}catch(e){toast({no_links:'Ссылки запрещены',slow_down:'Не так быстро',muted:'Вы заглушены'}[e.message]||'Ошибка')}};
   $('csend').onclick=send;$('ci').onkeydown=e=>{if(e.key==='Enter')send()}}}
+function tgFs(){const w=window.Telegram&&Telegram.WebApp;if(!w||!w.requestFullscreen)return toast('Доступно только в Telegram');try{w.isFullscreen?w.exitFullscreen():w.requestFullscreen()}catch(e){toast('Не поддерживается')}}
 render();
 cloudInit();
 </script></body></html>
